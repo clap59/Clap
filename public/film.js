@@ -268,9 +268,10 @@
     if (r.error) return toast("Oups : " + r.error.message); await loadReact(id); if (A.onPublish) A.onPublish();
   }
   async function loadMine(id) {
-    var me = A.me(); mine = null; rows = []; rewatch = false; if (!me) { paintMine(); paintMyReview(); paintActions(); return; }
+    var me = A.me(); mine = null; rows = []; rewatch = false; undated = false; if (!me) { paintMine(); paintMyReview(); paintActions(); return; }
     var rs = await Promise.all([sb.from("reviews").select("rating,body,spoiler,rewatched,views").eq("tmdb_id", id).eq("user_id", me.id).maybeSingle(), D().list(id)]);
     if (fEl._id !== id) return; mine = rs[0].data || null; rows = rs[1] || [];
+    undated = rows.some(function (w) { return w.watched_on === null; });
     paintMine(); paintMyReview(); paintActions(); loadReact(id);
   }
   async function refresh(id) { await loadMine(id); reloadCommunity(id); paintRv(); loadFeatured(id); if (A.onPublish) A.onPublish(); }
@@ -312,7 +313,15 @@
     var t = e.target, q = t.closest("[data-q]");
     if (q && !q.disabled) { var r = q.getBoundingClientRect(), v = +q.dataset.q - (e.clientX - r.left < r.width / 2 ? .5 : 0); setStarsUI(v); return void saveRating(v); }
     if (t.closest("[data-seen]")) return toggleSeen();
-    var nd = t.closest("[data-nd]"); if (nd) { undated = !undated; paintActions(); return; }
+    var nd = t.closest("[data-nd]"); if (nd) {
+        undated = !undated;
+        paintActions();
+        if (rows.length > 0) {
+          await Promise.all(rows.map(w => D().update(w.id, filmObj(), { watched_on: undated ? null : today() })));
+          await refresh(filmObj().id);
+        }
+        return;
+      }
     var rr = t.closest("[data-react]"); if (rr) return setReact(+rr.dataset.react);
     if (t.closest("[data-fr]")) { firstRw = !firstRw; return paintMine(); }
     if (t.closest("[data-rw]")) { rewatch = true; paintMine(); return toast("Mode revisionnage : donne ta nouvelle note"); }

@@ -79,7 +79,7 @@
   async function clearCritique(f) { var me = A.me(); var r = await sb.from("watches").update({ body: "", spoiler: false }).eq("user_id", me.id).eq("tmdb_id", f.id); if (r.error) return { error: r.error }; await sync(f); return {}; }
   async function rate(f, v, o) {
     o = o || {}; var rows = await list(f.id);
-    if (rows && !o.again) { var open = rows.filter(function (w) { return w.rating == null; })[0]; if (open) return update(open.id, f, { rating: v, rewatch: open.rewatch || !!o.flag }); }
+    if (rows && !o.again) { var open = rows.filter(function (w) { return w.rating == null; })[0]; if (open) { var fld = { rating: v, rewatch: open.rewatch || !!o.flag }; if (o.date !== undefined) fld.watched_on = o.date === null ? null : (o.date || null); return update(open.id, f, fld); } }
     return add(f, { date: o.date === undefined ? today() : (o.date || null), rating: v, rewatch: !!(o.again || o.flag), meta: o.meta });
   }
   function markSeen(f, meta, o) { o = o || {}; return add(f, { date: o.date === undefined ? today() : (o.date || null), rating: null, meta: meta }); }
