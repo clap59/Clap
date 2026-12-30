@@ -69,10 +69,10 @@
       var top = function (o, n) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n); };
       var now = new Date(), mon = [], i, k; for (i = 11; i >= 0; i--) { var d0 = new Date(now.getFullYear(), now.getMonth() - i, 1); mon.push({ k: d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0"), l: MO[d0.getMonth()], n: 0 }); }
       var wd = [0, 0, 0, 0, 0, 0, 0], perMonth = {}, days = {};
-      W.forEach(function (w) { var key = w.watched_on.slice(0, 7); perMonth[key] = (perMonth[key] || 0) + 1; mon.forEach(function (m) { if (m.k === key) m.n++; }); wd[new Date(w.watched_on + "T12:00:00").getDay()]++; days[w.watched_on] = 1; });
+      W.forEach(function (w) { if (!w.watched_on) return; var key = w.watched_on.slice(0, 7); perMonth[key] = (perMonth[key] || 0) + 1; mon.forEach(function (m) { if (m.k === key) m.n++; }); wd[new Date(w.watched_on + "T12:00:00").getDay()]++; days[w.watched_on] = 1; });
       var ds = Object.keys(days).sort(), best = 0, run = 0, prev = null;
       ds.forEach(function (d) { var t = Date.parse(d + "T12:00:00"); run = prev !== null && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
-      var last = Date.parse(ds[ds.length - 1] + "T12:00:00"), cur = Math.round((Date.parse(new Date().toLocaleDateString("sv-SE") + "T12:00:00") - last) / 864e5) <= 1 ? run : 0;
+      var last = ds.length ? Date.parse(ds[ds.length - 1] + "T12:00:00") : null, cur = last !== null && Math.round((Date.parse(new Date().toLocaleDateString("sv-SE") + "T12:00:00") - last) / 864e5) <= 1 ? run : 0;
       var bm = top(perMonth, 1)[0], bd = wd.indexOf(Math.max.apply(null, wd));
       var up = reacts.filter(function (x) { return x.reaction === 1; }).length, down = reacts.filter(function (x) { return x.reaction === -1; }).length;
       var hrs = Math.round(minutes / 60), t = function (n, l, s) { return '<div class="st-t"><b>' + n + '</b><span>' + l + '</span>' + (s ? "<small>" + s + "</small>" : "") + '</div>'; };

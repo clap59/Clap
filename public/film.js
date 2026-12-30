@@ -224,7 +224,7 @@
   // ---- Ma note, mes visionnages, ma critique, J'aime / Je n'aime pas
   var mine = null, rows = [], rewatch = false, firstRw = false, react = 0, rc = { up: 0, down: 0 };
   var nf = function (v) { return String(v).replace(".", ","); }, D = function () { return window.CLAP_DIARY; };
-  var fdate = function (d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); };
+  var fdate = function (d) { return d ? new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Date inconnue"; };
   function filmObj() { return { id: fEl._id, title: fEl._t, poster_path: fEl._p, year: fEl._y }; }
   function setStarsUI(v) { document.querySelectorAll("#fp-q button").forEach(function (b) { var n = +b.dataset.q; b.classList.toggle("fp-f", n <= v); b.classList.toggle("fp-hf", n - .5 === v); }); }
   function paintMine() {

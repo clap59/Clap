@@ -21,7 +21,7 @@
   function tpl() {
     return '<div class="cbar"><button class="ico" data-a="x" aria-label="Fermer">' + IC("x") + '</button><b id="cs-title">Nouvelle critique</b><button class="btn main" data-a="pub">Publier</button></div><div class="pad">' +
       '<p class="lbl" style="margin-top:4px">Film</p><div class="cs-bar" id="cs-bar"></div><div class="cs-res" id="cs-res" hidden></div>' +
-      '<p class="lbl">Date de visionnage</p><input class="cs-date" id="cd" type="date" max="' + today() + '" aria-label="Date de visionnage"><div id="cs-rwbox"></div>' +
+      '<p class="lbl">Date de visionnage</p><div style="display:flex;align-items:center;gap:8px"><input class="cs-date" id="cd" type="date" max="' + today() + '" aria-label="Date de visionnage" style="flex:1"><button type="button" class="chip" data-nodate="1" style="flex:none;padding:10px 12px;font-size:13px">Date inconnue</button></div><div id="cs-rwbox"></div>' +
       '<p class="lbl">Ta note <span id="pv" style="color:var(--gold)"></span></p><div class="pick">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-n="' + n + '" aria-label="Note ' + n + '">★</button>'; }).join("") + '</div><small style="color:var(--muted)">Touche la moitié gauche d’une étoile pour une demi-note.</small>' +
       '<label class="lbl" for="ct">Ta critique (facultatif)</label><textarea id="ct" placeholder="Ton avis, aussi long que tu veux."></textarea><div class="cnt" id="cc">0 caractère</div>' +
       '<div class="cs-rw" style="margin-top:10px">' + IC("eyeoff") + '<div style="flex:1"><b>Contient des spoilers</b><br><small style="color:var(--muted)">Le texte sera caché derrière un bouton.</small></div><button class="cs-sw" id="cs-spsw" data-sp2="1" role="switch" aria-checked="false" aria-label="Spoilers"></button></div>' +
@@ -82,6 +82,7 @@
     if (x) { var had = cur.mode === "edit" && !!cur.edit; sel = null; cur = { rows: [], edit: null, mode: "new", flag: false, spoiler: false }; if (had) { setRating(0); setText(""); setSpoiler(false); } bar(); document.getElementById("cs-rwbox").innerHTML = ""; head(); $("#cq").focus(); return; }
     var r = e.target.closest(".cs-r");
     if (r) { var m = results[+r.dataset.i]; return void pick({ id: m.id, title: m.title, poster_path: m.poster_path || null, year: (m.release_date || "").slice(0, 4) }); }
+    if (e.target.closest("[data-nodate]")) { document.getElementById("cd").value = ""; return; }
     if (e.target.closest("[data-rw2]")) { cur.flag = !cur.flag; return setSw("cs-sw", cur.flag); }   // simple drapeau : ne touche à rien d'autre
     if (e.target.closest("[data-newv]")) return toNew();
     if (e.target.closest("[data-editv]")) return cur.rows[0] && toEdit(cur.rows[0]);
@@ -96,10 +97,10 @@
     if (!A.me()) return A.showAuth("in", "Connecte-toi pour publier ta critique.");
     if (!sel) { toast("Choisis d’abord un film"); var q = $("#cq"); if (q) q.focus(); return; }
     if (!cs.n) return toast("Choisis une note");
-    var d = document.getElementById("cd").value || today(); if (d > today()) return toast("La date ne peut pas être dans le futur");
+    var d = document.getElementById("cd").value; if (d && d > today()) return toast("La date ne peut pas être dans le futur");
     var body = document.getElementById("ct").value.trim(), editing = cur.mode === "edit" && !!cur.edit; b.disabled = true;
-    var res = editing ? await D().update(cur.edit.id, sel, { watched_on: d, rating: cs.n, body: body, spoiler: !!body && cur.spoiler, rewatch: cur.flag })
-      : await D().add(sel, { date: d, rating: cs.n, body: body, spoiler: cur.spoiler, rewatch: cur.flag || cur.rows.length > 0 });
+    var res = editing ? await D().update(cur.edit.id, sel, { watched_on: d || null, rating: cs.n, body: body, spoiler: !!body && cur.spoiler, rewatch: cur.flag })
+      : await D().add(sel, { date: d || null, rating: cs.n, body: body, spoiler: cur.spoiler, rewatch: cur.flag || cur.rows.length > 0 });
     b.disabled = false; if (res.error) return toast("Publication impossible : " + res.error.message);
     toast(editing ? "Modifications enregistrées" : "Critique publiée"); closeAndRefresh(sel.id);
   }, true);

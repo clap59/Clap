@@ -68,7 +68,7 @@
   }
   async function add(f, o) {
     var before = await list(f.id);
-    var row = { tmdb_id: f.id, title: f.title, poster_path: f.poster_path || null, watched_on: o.date || today(), rating: o.rating == null ? null : o.rating, body: o.body || "", spoiler: !!o.body && !!o.spoiler, rewatch: !!o.rewatch || !!(before && before.length) };
+    var row = { tmdb_id: f.id, title: f.title, poster_path: f.poster_path || null, watched_on: o.date === undefined ? today() : (o.date || null), rating: o.rating == null ? null : o.rating, body: o.body || "", spoiler: !!o.body && !!o.spoiler, rewatch: !!o.rewatch || !!(before && before.length) };
     if (o.meta) row.meta = o.meta;
     var r = await sb.from("watches").insert(row); if (r.error) return { error: r.error };
     await sync(f); if (!o.meta) enrich(f.id); return {};
@@ -80,8 +80,8 @@
   async function rate(f, v, o) {
     o = o || {}; var rows = await list(f.id);
     if (rows && !o.again) { var open = rows.filter(function (w) { return w.rating == null; })[0]; if (open) return update(open.id, f, { rating: v, rewatch: open.rewatch || !!o.flag }); }
-    return add(f, { date: today(), rating: v, rewatch: !!(o.again || o.flag), meta: o.meta });
+    return add(f, { date: o.date === undefined ? today() : (o.date || null), rating: v, rewatch: !!(o.again || o.flag), meta: o.meta });
   }
-  function markSeen(f, meta) { return add(f, { date: today(), rating: null, meta: meta }); }
+  function markSeen(f, meta, o) { o = o || {}; return add(f, { date: o.date === undefined ? today() : (o.date || null), rating: null, meta: meta }); }
   window.CLAP_DIARY = { today: today, list: list, sync: sync, add: add, update: update, remove: remove, removeAll: removeAll, clearCritique: clearCritique, rate: rate, markSeen: markSeen, buildMeta: buildMeta, enrich: enrich };
 })();
