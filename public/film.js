@@ -63,7 +63,7 @@
 .fp-q button:disabled{cursor:default}.fp-q.fp-lock button{transform:none}
 .fp-mc{margin:0 0 16px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}.fp-mc p{margin:6px 0 12px;color:var(--muted)}.fp-mc.fp-mine{border-color:var(--accent);box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 18%,transparent)}.fp-mt{margin:8px 0 12px;line-height:1.55;white-space:pre-line}
 .fp-fc{flex:none;width:250px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}.fp-fc small{color:var(--muted);display:inline-flex;gap:5px;align-items:center}.fp-fx{margin:6px 0 8px;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.fp-acts .btn.fp-seen-on{border-color:#22c55e;color:#22c55e}.fp-acts .btn.fp-r-on{border-color:var(--accent);color:var(--accent)}.fp-acts .btn span{margin-left:6px;font-variant-numeric:tabular-nums}.fp-lk.fp-fr{border-color:var(--accent);color:var(--accent)}
+.fp-acts .btn.fp-seen-on{border-color:#22c55e;color:#22c55e}.fp-acts .btn.fp-r-on{border-color:var(--accent);color:var(--accent)}.fp-acts .btn.fp-nd-on{border-color:var(--muted);background:var(--surface)}.fp-acts .btn span{margin-left:6px;font-variant-numeric:tabular-nums}.fp-lk.fp-fr{border-color:var(--accent);color:var(--accent)}
 .fp-tg{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(128,128,128,.22);font-size:11px;font-weight:700;color:var(--muted);vertical-align:2px}.fp-dt{display:block;color:var(--muted);font-size:12px;margin-top:4px}.fp-mb2{display:flex;gap:8px;flex-wrap:wrap}.fp-mb2 .btn{flex:none;padding:10px 14px}
 .fp-his{margin-top:8px}.fp-his summary{cursor:pointer;font-weight:700;padding:10px 2px;list-style:none;color:var(--muted)}.fp-his summary::-webkit-details-marker{display:none}.fp-his[open] summary{color:var(--text)}
 .fp-hv{display:flex;gap:10px;justify-content:space-between;padding:12px 2px;border-top:1px solid var(--line)}.fp-hv small{color:var(--muted)}.fp-hx{margin:6px 0 0;font-size:14px;line-height:1.45;white-space:pre-line}.fp-hb{display:flex;gap:6px;flex:none;align-items:flex-start}.fp-hb button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--muted)}
@@ -138,7 +138,7 @@
     var ov = '<div class="fp-scores"><div class="fp-ringw">' + (p >= 0 ? '<div class="fp-ring" data-t="' + p + '"><b>0%</b></div><div class="fp-rl">' + verdict(p) + '</div><div class="fp-st">' + fpstars(Math.round(a5 * 2) / 2) + ' <b>' + a5.toFixed(1).replace(".", ",") + '</b>/5</div><small>' + m.vote_count.toLocaleString("fr-FR") + ' notes · TMDB</small>' : '<div class="fp-ring fp-nd"><b>–</b></div><div class="fp-rl">Pas encore noté</div>') + '</div>' +
       '<div class="fp-ringw" id="fp-clap"><div class="fp-ring fp-nd"><b>?</b></div><div class="fp-rl">Communauté Clap</div><small>Chargement…</small></div></div>' +
       '<div class="fp-qr" id="fp-qr"></div>' +
-      '<div class="fp-acts"><button class="btn" id="fp-seen" data-seen="1">' + IC("eye") + 'Vu</button><button class="btn" id="fp-up" data-react="1" aria-label="J’aime">' + IC("thumbup") + '<span>0</span></button><button class="btn" id="fp-dn" data-react="-1" aria-label="Je n’aime pas">' + IC("thumbdown") + '<span>0</span></button></div><div class="fp-acts"><button class="btn" data-l="1">' + IC("plus") + 'Liste</button><button class="btn main" data-a="write">' + IC("edit") + 'Critiquer</button></div>' +
+      '<div class="fp-acts"><button class="btn" id="fp-seen" data-seen="1">' + IC("eye") + 'Vu</button><button class="btn" id="fp-un" data-nd="1">' + IC("calendar") + 'Date inconnue</button><button class="btn" id="fp-up" data-react="1" aria-label="J’aime">' + IC("thumbup") + '<span>0</span></button><button class="btn" id="fp-dn" data-react="-1" aria-label="Je n’aime pas">' + IC("thumbdown") + '<span>0</span></button></div><div class="fp-acts"><button class="btn" data-l="1">' + IC("plus") + 'Liste</button><button class="btn main" data-a="write">' + IC("edit") + 'Critiquer</button></div>' +
       (trailer ? '<div class="fp-acts"><button class="btn" data-v="' + E(trailer.key) + '" style="width:100%">' + IC("play") + 'Voir la bande-annonce</button></div>' : "") +
       '<div class="fp-facts">' + facts.map(function (f) { return '<div class="fp-fact">' + IC(f[0]) + E(f[1]) + '</div>'; }).join("") + '</div>' +
       (m.tagline ? '<p class="fp-tl">« ' + E(m.tagline) + ' »</p>' : "") + more(E(m.overview || "Pas de synopsis en français pour le moment."), "fp-syn");
@@ -222,7 +222,7 @@
   function reloadCommunity(id) { return sb.from("reviews").select("rating,body").eq("tmdb_id", id).then(function (r) { if (fEl._id === id) paintCommunity(r.data || []); }); }
 
   // ---- Ma note, mes visionnages, ma critique, J'aime / Je n'aime pas
-  var mine = null, rows = [], rewatch = false, firstRw = false, react = 0, rc = { up: 0, down: 0 };
+  var mine = null, rows = [], rewatch = false, firstRw = false, react = 0, rc = { up: 0, down: 0 }, undated = false;
   var nf = function (v) { return String(v).replace(".", ","); }, D = function () { return window.CLAP_DIARY; };
   var fdate = function (d) { return d ? new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Date inconnue"; };
   function filmObj() { return { id: fEl._id, title: fEl._t, poster_path: fEl._p, year: fEl._y }; }
@@ -238,8 +238,9 @@
         : '<small class="fp-hint">Touche une étoile, la note est enregistrée tout de suite.</small><button class="fp-lk' + (firstRw ? " fp-fr" : "") + '" data-fr="1">' + IC("rotate") + (firstRw ? "Compté comme revisionnage" : "Je l’avais déjà vu avant") + '</button>');
   }
   function paintActions() {
-    var s = document.getElementById("fp-seen"), u = document.getElementById("fp-up"), d = document.getElementById("fp-dn");
+    var s = document.getElementById("fp-seen"), u = document.getElementById("fp-up"), d = document.getElementById("fp-dn"), n = document.getElementById("fp-un");
     if (s) { s.classList.toggle("fp-seen-on", rows.length > 0); s.innerHTML = IC(rows.length ? "check" : "eye") + "Vu"; }
+    if (n) { n.classList.toggle("fp-nd-on", undated); n.textContent = undated ? "Date inconnue ✓" : "Date inconnue"; }
     if (u) { u.classList.toggle("fp-r-on", react === 1); u.querySelector("span").textContent = rc.up; }
     if (d) { d.classList.toggle("fp-r-on", react === -1); d.querySelector("span").textContent = rc.down; }
   }
@@ -275,13 +276,13 @@
   async function refresh(id) { await loadMine(id); reloadCommunity(id); paintRv(); loadFeatured(id); if (A.onPublish) A.onPublish(); }
   async function saveRating(v) {
     var me = A.me(); if (!me) return A.showAuth("in", "Connecte-toi pour noter.");
-    var id = fEl._id, res = await D().rate(filmObj(), v, { again: !!mine && rewatch, flag: firstRw, meta: fEl._meta });
+    var id = fEl._id, res = await D().rate(filmObj(), v, { again: !!mine && rewatch, flag: firstRw, meta: fEl._meta, date: undated ? null : undefined });
     if (res && res.error) return toast("Oups, réessaie (" + res.error.message + ")");
     firstRw = false; toast("Note enregistrée : " + nf(v) + " / 5"); refresh(id);
   }
   async function toggleSeen() {
     var id = fEl._id;
-    if (!rows.length) { var r = await D().markSeen(filmObj(), fEl._meta); if (r.error) return toast("Oups : " + r.error.message); toast("Marqué comme vu"); return refresh(id); }
+    if (!rows.length) { var r = await D().markSeen(filmObj(), fEl._meta, { date: undated ? null : undefined }); if (r.error) return toast("Oups : " + r.error.message); toast("Marqué comme vu"); return refresh(id); }
     var ok = await CONFIRM("Retirer des films vus ?", "Tous tes visionnages, ta note et ta critique de ce film seront supprimés.", "Retirer"); if (!ok) return;
     await D().removeAll(filmObj()); toast("Retiré de tes films vus"); refresh(id);
   }
@@ -311,6 +312,7 @@
     var t = e.target, q = t.closest("[data-q]");
     if (q && !q.disabled) { var r = q.getBoundingClientRect(), v = +q.dataset.q - (e.clientX - r.left < r.width / 2 ? .5 : 0); setStarsUI(v); return void saveRating(v); }
     if (t.closest("[data-seen]")) return toggleSeen();
+    var nd = t.closest("[data-nd]"); if (nd) { undated = !undated; paintActions(); return; }
     var rr = t.closest("[data-react]"); if (rr) return setReact(+rr.dataset.react);
     if (t.closest("[data-fr]")) { firstRw = !firstRw; return paintMine(); }
     if (t.closest("[data-rw]")) { rewatch = true; paintMine(); return toast("Mode revisionnage : donne ta nouvelle note"); }
